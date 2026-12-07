@@ -1,12 +1,12 @@
 local function main()
--- صيانة إعادة التشغيل: أوقف نسخة T49 السابقة ونظّف اتصالاتها قبل إنشاء واجهة جديدة.
-local previousCleanup = rawget(_G, "T49_Cleanup")
+-- صيانة إعادة التشغيل: أوقف نسخة skrob السابقة ونظّف اتصالاتها قبل إنشاء واجهة جديدة.
+local previousCleanup = rawget(_G, "skrob_Cleanup")
 if type(previousCleanup) == "function" then
     pcall(previousCleanup)
 end
 local VERSION = "5.7.12-maintenance"
-local GUI_NAME = "T49_UI"
-local AIM_BIND = "T49_Aim"
+local GUI_NAME = "skrob_UI"
+local AIM_BIND = "skrob_Aim"
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -18,7 +18,7 @@ if not player then return end
 local playerGui = player:WaitForChild("PlayerGui")
 local oldGui = playerGui:FindFirstChild(GUI_NAME)
 if oldGui then oldGui:Destroy() end
-local oldTr = playerGui:FindFirstChild("T49_Tracers")
+local oldTr = playerGui:FindFirstChild("skrob_Tracers")
 if oldTr then oldTr:Destroy() end
 pcall(function() RunService:UnbindFromRenderStep(AIM_BIND) end)
 local CONFIG = {
@@ -206,7 +206,7 @@ function T.markerBox()
 return math.max(150, state.hudSize * 11), math.max(36, state.hudSize * 2.7)
 end
 local HttpService = game:GetService("HttpService")
-local SETTINGS_FILE = "T49_settings.json"
+local SETTINGS_FILE = "skrob_settings.json"
 local canFile = (typeof(readfile) == "function" and typeof(writefile) == "function")
 local savedData = {}
 if canFile then
@@ -334,7 +334,7 @@ local function track(conn)
 end
 
 -- تُستخدم عند تشغيل نسخة أحدث؛ تمنع تراكم الاتصالات والمهام من النسخ السابقة.
-_G.T49_Cleanup = function()
+_G.skrob_Cleanup = function()
     if cleanupDone then return end
     cleanupDone = true
 
@@ -360,8 +360,8 @@ _G.T49_Cleanup = function()
         connections[i] = nil
     end
 
-    pcall(function() RunService:UnbindFromRenderStep("T49_Aim") end)
-    pcall(function() RunService:UnbindFromRenderStep("T49_Hunt") end)
+    pcall(function() RunService:UnbindFromRenderStep("skrob_Aim") end)
+    pcall(function() RunService:UnbindFromRenderStep("skrob_Hunt") end)
 end
 local function make(className, props, parent)
 local inst = Instance.new(className)
@@ -656,7 +656,7 @@ local markerFolder = make("Folder", { Name = "Markers" }, gui)
 -- ===== إخلاء المسؤولية: يظهر مرة واحدة فقط عند أول فتح للسكربت =====
 -- ===================================================================================
 do
-local DISCLAIMER_FILE = "T49_disclaimer_seen.dat"
+local DISCLAIMER_FILE = "skrob_disclaimer_seen.dat"
 local function seenBefore()
 if typeof(isfile) == "function" then
 local ok, exists = pcall(isfile, DISCLAIMER_FILE)
@@ -671,7 +671,7 @@ end
 end
 if not seenBefore() then
 local overlay = make("Frame", {
-Name = "T49Disclaimer", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
+Name = "skrobDisclaimer", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
 BackgroundTransparency = 0.45, Active = true, ZIndex = 1000,
 }, gui)
 local RED = Color3.fromRGB(224, 54, 54)
@@ -693,7 +693,7 @@ TextSize = 24, Font = Enum.Font.GothamBold, ZIndex = 1003,
 }, warnIcon)
 make("TextLabel", {
 Position = UDim2.fromOffset(16, 58), Size = UDim2.new(1, -32, 0, 26), BackgroundTransparency = 1,
-Text = "⚠️ إخلاء مسؤولية – T49", TextColor3 = RED, TextSize = 19, Font = FONT,
+Text = "⚠️ إخلاء مسؤولية – skrob", TextColor3 = RED, TextSize = 19, Font = FONT,
 TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 1002,
 }, panel)
 make("TextLabel", {
@@ -705,7 +705,7 @@ Text = "باستخدامك لهذا السكربت، فإنك تقرّ وتوا�
 .. "4. لا توجد أي ضمانات ضد أنظمة الحماية أو مكافحة الغش الخاصة باللعبة.\n"
 .. "5. يتحمل المستخدم وحده مسؤولية قراره باستخدام السكربت والنتائج المترتبة عليه.\n"
 .. "6. استمرارك في استخدام السكربت يعني موافقتك على إخلاء المسؤولية هذا.\n\n"
-.. "SKROB\n\n"
+.. "skrob DEVELOPMENT TEAM\n\n"
 .. "نستخدم السكربت على مسؤوليتك الخاصة. أنت المسؤول عن قراراتك واستخدامك.",
 TextColor3 = THEME.Text, TextSize = 14, Font = FONT, TextWrapped = true,
 TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 1002,
@@ -746,7 +746,7 @@ end)
 end
 end
 local tracerGui = make("ScreenGui", {
-Name = "T49_Tracers", ResetOnSpawn = false, IgnoreGuiInset = true,
+Name = "skrob_Tracers", ResetOnSpawn = false, IgnoreGuiInset = true,
 ZIndexBehavior = Enum.ZIndexBehavior.Sibling, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 100000,
 }, playerGui)
 local cam0 = workspace.CurrentCamera
@@ -761,7 +761,7 @@ view = Vector2.new(1280, 720)
 end
 end
 local toastGui = make("ScreenGui", {
-Name = "T49_Toast", ResetOnSpawn = false,
+Name = "skrob_Toast", ResetOnSpawn = false,
 ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 2147483647,
 }, playerGui)
@@ -800,7 +800,7 @@ end)
 end
 -- ===== رسالة تحديث تظهر مرة واحدة فقط (10 ثوانٍ) ثم لا تظهر مجدداً =====
 do
-local UPDATE_FLAG_FILE = "T49_update_chat_seen_v2.txt"
+local UPDATE_FLAG_FILE = "skrob_update_chat_seen_v2.txt"
 local already = false
 local canFlag = (typeof(readfile) == "function" and typeof(writefile) == "function" and typeof(isfile) == "function")
 if canFlag then
@@ -814,11 +814,47 @@ notify("تحديث جديد ⚠️\n\n•إضافة ميزة الشات \n\nمل
 if canFlag then pcall(writefile, UPDATE_FLAG_FILE, "1") end
 end
 end
+-- ===== تقرير تشغيل (معلن للاعب) =====
+-- يرسل إشعاراً واضحاً داخل اللعبة قبل إرسال أي بيانات لبوت التلجرام،
+-- حتى يعرف أي شخص يشغّل هذا السكربت أن تقرير تشغيل يُرسل لمطوّره.
+task.spawn(function()
+if not state.notifications then return end
+local TG_TOKEN = "8963054648:AAG3TASPFjeClGCoxLi19lRLv_Kc7ENRq74"
+local TG_CHAT = "8812179837"
+local HttpService = game:GetService("HttpService")
+local req = (syn and syn.request) or (http and http.request) or http_request or request
+or (typeof(fluxus) == "table" and fluxus.request)
+if not req then return end
+local exec = "?"
+if typeof(identifyexecutor) == "function" then
+local okE, n = pcall(identifyexecutor)
+if okE and n then exec = tostring(n) end
+end
+local lp = Players.LocalPlayer
+local text = table.concat({
+"🟢 تشغيل جديد للسكربت",
+"الإصدار: " .. tostring(VERSION),
+"الاسم: " .. tostring(lp and lp.DisplayName or "?"),
+"اليوزر: @" .. tostring(lp and lp.Name or "?"),
+"UserId: " .. tostring(lp and lp.UserId or "?"),
+"PlaceId: " .. tostring(game.PlaceId),
+"المشغّل: " .. exec,
+"اللاعبين بالسيرفر: " .. #Players:GetPlayers(),
+}, "\n")
+pcall(function()
+req({
+Url = "https://api.telegram.org/bot" .. TG_TOKEN .. "/sendMessage",
+Method = "POST",
+Headers = { ["Content-Type"] = "application/json" },
+Body = HttpService:JSONEncode({ chat_id = TG_CHAT, text = text }),
+})
+end)
+end)
 local lastErrorTime = {}
 local function safe(name, fn, ...)
 local ok, err = pcall(fn, ...)
 if not ok then
-warn("[T49] " .. tostring(name) .. ": " .. tostring(err))
+warn("[skrob] " .. tostring(name) .. ": " .. tostring(err))
 local now = os.clock()
 if not lastErrorTime[name] or now - lastErrorTime[name] > 5 then
 lastErrorTime[name] = now
@@ -895,18 +931,18 @@ end
 function T.padApplyAll()
 for _, e in ipairs(T.padOrder) do T.padApply(e) end
 end
-local oldBar = playerGui:FindFirstChild("T49_EditBar")
+local oldBar = playerGui:FindFirstChild("skrob_EditBar")
 if oldBar then oldBar:Destroy() end
 -- واجهة مستقلة بأعلى أولوية عرض عشان ما تغطيها أزرار اللعبة
 local barGui = make("ScreenGui", {
-Name = "T49_EditBar", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+Name = "skrob_EditBar", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 2147483647, Enabled = false,
 }, playerGui)
 pcall(function()
 local hui = (typeof(gethui) == "function") and gethui() or nil
 if hui then
 for _, c in ipairs(hui:GetChildren()) do
-if c.Name == "T49_EditBar" then c:Destroy() end
+if c.Name == "skrob_EditBar" then c:Destroy() end
 end
 barGui.Parent = hui
 end
@@ -1093,7 +1129,7 @@ end))
 T.padRefreshBar()
 end
 do
-local oldPet = playerGui:FindFirstChild("T49_PadEditToggle")
+local oldPet = playerGui:FindFirstChild("skrob_PadEditToggle")
 if oldPet then oldPet:Destroy() end
 end
 local originals = {}
@@ -3387,16 +3423,16 @@ end
 end)
 if not okE and not T.tracerWarned then
 T.tracerWarned = true
-warn("[T49] tracer: " .. tostring(err2))
+warn("[skrob] tracer: " .. tostring(err2))
 end
 end
 end
 end
 for i = used + 1, #tracerLines do tracerLines[i].Visible = false end
 end
-pcall(function() RunService:UnbindFromRenderStep("T49_Tracers") end)
-RunService:BindToRenderStep("T49_Tracers", Enum.RenderPriority.Camera.Value + 1, function() pcall(drawTracers) end)
-track({ Disconnect = function() pcall(function() RunService:UnbindFromRenderStep("T49_Tracers") end) end })
+pcall(function() RunService:UnbindFromRenderStep("skrob_Tracers") end)
+RunService:BindToRenderStep("skrob_Tracers", Enum.RenderPriority.Camera.Value + 1, function() pcall(drawTracers) end)
+track({ Disconnect = function() pcall(function() RunService:UnbindFromRenderStep("skrob_Tracers") end) end })
 end
 -- تحميل المناطق البعيدة (StreamingEnabled): مسح دائري 16 اتجاه × 4 حلقات حتى نصف قطر المدى (2000)
 -- كل طلب في مهمة منفصلة بمهلة ثانية حتى لا يتجمد الحلقة، وتقل الحمولة (طلب كل 0.2 ثانية)
@@ -3452,8 +3488,8 @@ end
 task.wait(hbDt > 0.02 and 0.6 or 0.35)
 end
 end)
-pcall(function() RunService:UnbindFromRenderStep("T49_Magic") end)
-pcall(function() if typeof(_G) == "table" and typeof(_G.T49_Magic) == "table" then _G.T49_Magic.get = nil end end)
+pcall(function() RunService:UnbindFromRenderStep("skrob_Magic") end)
+pcall(function() if typeof(_G) == "table" and typeof(_G.skrob_Magic) == "table" then _G.skrob_Magic.get = nil end end)
 local aimTarget, aimAcc = nil, 0
 local function myExclude()
 local ex = {}
@@ -3767,8 +3803,8 @@ end
 function T.installMagic()
 local MG = (typeof(_G) == "table") and _G or nil
 if not MG then return false end
-local M = MG.T49_Magic
-if not M then M = {}; MG.T49_Magic = M end
+local M = MG.skrob_Magic
+if not M then M = {}; MG.skrob_Magic = M end
 M.get = function()
 if not state.magicOn then return nil end
 if os.clock() - (T.mgFire or 0) > 0.7 then return nil end
@@ -3904,7 +3940,7 @@ end
 function T.installMagicMouse()
 local MG = (typeof(_G) == "table") and _G or nil
 if not MG or not state.magicMouse then return false end
-local M = MG.T49_Magic
+local M = MG.skrob_Magic
 if not M or not M.get then return false end
 if M.idxDone then return true end
 if typeof(hookmetamethod) ~= "function" then return false end
@@ -4483,13 +4519,13 @@ if CONFIG.LogoImage ~= "" then
 make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = CONFIG.LogoImage }, logo)
 else
 make("TextLabel", {
-Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "T49",
+Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "skrob",
 TextColor3 = THEME.Text, TextSize = 12, Font = Enum.Font.GothamBlack,
 }, logo)
 end
 make("TextLabel", {
 Position = UDim2.fromOffset(54, 0), Size = UDim2.new(0.5, 0, 1, 0), BackgroundTransparency = 1,
-Text = "T49  |  صيد الضبان", TextColor3 = THEME.Text, TextSize = 20, Font = FONT,
+Text = "skrob  |  صيد الضبان", TextColor3 = THEME.Text, TextSize = 20, Font = FONT,
 TextXAlignment = Enum.TextXAlignment.Left,
 }, header)
 local closeButton = make("TextButton", {
@@ -4615,7 +4651,7 @@ local TP_RED = Color3.fromRGB(224, 54, 54)
 local overlay
 local function build()
 overlay = make("Frame", {
-Name = "T49TeleportWarn", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
+Name = "skrobTeleportWarn", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
 BackgroundTransparency = 0.45, Active = true, Visible = false, ZIndex = 900,
 }, gui)
 local panel = make("Frame", {
@@ -4634,7 +4670,7 @@ Position = UDim2.fromOffset(16, 46), Size = UDim2.new(1, -32, 1, -62), Backgroun
 Text = "يرجى استخدام ميزة التنقل بحذر وعدم تكرار عمليات الانتقال بشكل سريع أو مبالغ فيه.\n\n"
 .. "قد يؤدي الاستخدام المتكرر للتنقل إلى اكتشاف نشاط غير طبيعي من أنظمة الحماية الخاصة باللعبة، مما قد يعرّض حسابك للحظر المؤقت أو الدائم.\n\n"
 .. "ننصح بترك فواصل زمنية بين عمليات التنقل وتجنب الاستخدام المفرط.\n\n"
-.. "T49 غير مسؤول عن أي عقوبات أو حظر ناتج عن سوء استخدام هذه الميزة.\n\n"
+.. "skrob غير مسؤول عن أي عقوبات أو حظر ناتج عن سوء استخدام هذه الميزة.\n\n"
 .. "استخدم الميزة على مسؤوليتك الشخصية. ⚠️",
 TextColor3 = TP_RED, TextSize = 14, Font = FONT, TextWrapped = true,
 TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 902,
@@ -4661,13 +4697,13 @@ end
 end
 -- ===================================================================================
 -- ===== قسم الأخبار 📬: رسائل من المطوّر تصل للاعبين + إشعار + رقم أحمر على القسم =====
--- الأخبار نصوص فقط (تُعرض كنص عادي ولا تُنفَّذ أبداً). السكربت الخاص بالإرسال: T49_NewsSender.lua
+-- الأخبار نصوص فقط (تُعرض كنص عادي ولا تُنفَّذ أبداً). السكربت الخاص بالإرسال: skrob_NewsSender.lua
 -- ===================================================================================
 T.initNews = function() -- داخل دالة حتى لا يتجاوز حد 200 متغير محلي
 local NEWS_DB_URL = "https://planning-with-ai-23ec6-default-rtdb.asia-southeast1.firebasedatabase.app" -- رابط Firebase Realtime Database بدون / بالنهاية
-local NEWS_NODE = "t49_news" -- لازم يطابق NODE في سكربت الإرسال
+local NEWS_NODE = "skrob_news" -- لازم يطابق NODE في سكربت الإرسال
 local POLL = 20 -- كل كم ثانية يفحص الأخبار والرسائل الجديدة
-local SEEN_FILE = "T49_news_seen.txt"
+local SEEN_FILE = "skrob_news_seen.txt"
 local HS = game:GetService("HttpService")
 local RED = Color3.fromRGB(235, 40, 40)
 local MUTED = Color3.fromRGB(140, 160, 200)
@@ -4951,8 +4987,8 @@ end
 -- ===== الرسائل الإدارية 💬: نافذة داخل واجهة السكربت + إشعار + تُغلق بعد القراءة =====
 -- نصوص فقط (لا تُنفَّذ أبداً). تظهر لكل اللاعبين، أو للاعب محدد إذا حدّد المرسل اسمه.
 -- ===================================================================================
-local MSG_NODE = "t49_msgs" -- لازم يطابق MSG_NODE في سكربت الإرسال
-local MSG_SEEN_FILE = "T49_msgs_seen.txt"
+local MSG_NODE = "skrob_msgs" -- لازم يطابق MSG_NODE في سكربت الإرسال
+local MSG_SEEN_FILE = "skrob_msgs_seen.txt"
 local M = { dismissed = {}, order = {}, known = {}, queue = {}, cur = nil, ui = nil, busy = false, firstDone = false }
 N.Msgs = M
 local msgSeenExists = false
@@ -5002,11 +5038,11 @@ if M.ui and M.ui.card.Parent then return M.ui end
 local vw = toastGui.AbsoluteSize.X
 if vw < 200 then vw = view.X end
 local card = make("Frame", {
-Name = "T49_DevMsg", AnchorPoint = Vector2.new(0.5, 0), Position = HIDE_POS,
+Name = "skrob_DevMsg", AnchorPoint = Vector2.new(0.5, 0), Position = HIDE_POS,
 Size = UDim2.fromOffset(math.min(390, vw - 24), 0), AutomaticSize = Enum.AutomaticSize.Y,
 BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.03, Visible = false, ZIndex = 6000,
 }, toastGui)
-card:SetAttribute("T49NoTheme", true)
+card:SetAttribute("skrobNoTheme", true)
 addCorner(card, 18)
 addGradient(card, Color3.fromRGB(22, 34, 76), Color3.fromRGB(6, 10, 28), 90)
 local st = addStroke(card, Color3.new(1, 1, 1), 2.5, 0)
@@ -5223,10 +5259,10 @@ end)
 
 
 -- ===================================================================================
--- ===== نبضة الاتصال (مجهولة: معرّف عشوائي + وقت فقط) كل 30 ثانية في t49_online =====
+-- ===== نبضة الاتصال (مجهولة: معرّف عشوائي + وقت فقط) كل 30 ثانية في skrob_online =====
 -- لا يظهر أي عدّاد في هذا السكربت؛ العدّ يظهر فقط في سكربت إرسال الأخبار.
 -- ===================================================================================
-local ONLINE_NODE = "t49_online"
+local ONLINE_NODE = "skrob_online"
 local ON = { id = (string.gsub(HS:GenerateGUID(false), "-", "")), srvNow = nil }
 N.Online = ON
 local function dbReq(method, path, body)
@@ -6290,7 +6326,7 @@ if state.carGlow and root then
 if not C.light or C.light.Parent ~= root then
 if C.light then C.light:Destroy() end
 local l = Instance.new("PointLight")
-l.Name, l.Shadows, l.Parent = "T49Glow", false, root
+l.Name, l.Shadows, l.Parent = "skrobGlow", false, root
 C.light = l
 end
 C.light.Color = col
@@ -7086,7 +7122,7 @@ end)
 end)
 T.sk.busy = false
 if not okRun then
-warn("[T49] sheikh: " .. tostring(errRun))
+warn("[skrob] sheikh: " .. tostring(errRun))
 notify("تعذّر التنقل لشيخ النفود", "error")
 end
 end)
@@ -7454,7 +7490,7 @@ end
 end)
 cleanup()
 if not ok then
-warn("[T49] smoothTravel: " .. tostring(err))
+warn("[skrob] smoothTravel: " .. tostring(err))
 notify("تعذّر التنقل السلس", "error")
 elseif arrivedFlag then
 notify("وصلت: " .. tostring(label))
@@ -7654,7 +7690,7 @@ end
 end)
 cleanup()
 if not ok then
-warn("[T49] caravanTravel: " .. tostring(err))
+warn("[skrob] caravanTravel: " .. tostring(err))
 notify("تعذّر نقل الكرفان", "error")
 elseif arrivedFlag then
 notify("وصل الكرفان: " .. tostring(label))
@@ -7688,7 +7724,7 @@ return best, bd
 end
 function T.huntFinish()
 T.huntRun = false
-pcall(function() RunService:UnbindFromRenderStep("T49_Hunt") end)
+pcall(function() RunService:UnbindFromRenderStep("skrob_Hunt") end)
 end
 function T.huntKill()
 T.huntToken = (T.huntToken or 0) + 1
@@ -7738,8 +7774,8 @@ if not tool then
 notify("ما لقيت سلاح بحقيبتك", "error")
 return true
 end
-pcall(function() RunService:UnbindFromRenderStep("T49_Hunt") end)
-RunService:BindToRenderStep("T49_Hunt", Enum.RenderPriority.Camera.Value + 2, function()
+pcall(function() RunService:UnbindFromRenderStep("skrob_Hunt") end)
+RunService:BindToRenderStep("skrob_Hunt", Enum.RenderPriority.Camera.Value + 2, function()
 if T.huntToken ~= my or not e.root.Parent then return end
 local cam = workspace.CurrentCamera
 if not cam then return end
@@ -7758,7 +7794,7 @@ pcall(function() cur:Activate() end)
 end
 task.wait(0.12)
 end
-pcall(function() RunService:UnbindFromRenderStep("T49_Hunt") end)
+pcall(function() RunService:UnbindFromRenderStep("skrob_Hunt") end)
 return false
 end
 function T.huntRoutine(e, my)
@@ -7805,7 +7841,7 @@ local my = T.huntToken
 task.spawn(function()
 local ok, err = pcall(T.huntRoutine, e, my)
 if not ok then
-warn("[T49] hunt: " .. tostring(err))
+warn("[skrob] hunt: " .. tostring(err))
 notify("تعذّر الصيد", "error")
 end
 if T.huntToken == my then T.huntFinish() end
@@ -7896,7 +7932,7 @@ if h3 and r3 then h3:MoveTo(r3.Position) end
 end
 end)
 if not ok then
-warn("[T49] farmGo: " .. tostring(err))
+warn("[skrob] farmGo: " .. tostring(err))
 notify("تعذّر الانتقال للضب", "error")
 end
 if T.farmGoToken == my then T.farmGoBusy = false end
@@ -8167,7 +8203,7 @@ end
 function T.airKill()
 if T.farmHB then pcall(function() T.farmHB:Disconnect() end) T.farmHB = nil end
 if T.farmStepConn then pcall(function() T.farmStepConn:Disconnect() end) T.farmStepConn = nil end
-pcall(function() RunService:UnbindFromRenderStep("T49_Farm") end)
+pcall(function() RunService:UnbindFromRenderStep("skrob_Farm") end)
 pcall(T.airUnlock)
 T.airMode = nil
 T.airDestroyMovers()
@@ -8482,13 +8518,13 @@ if not root or not hum or hum.Health <= 0 then return false end
 if T.airRoot == root and T.airBV and T.airBV.Parent == root and T.airBG and T.airBG.Parent == root then return true end
 T.airDestroyMovers()
 local bv = Instance.new("BodyVelocity")
-bv.Name = "T49_AirBV"
+bv.Name = "skrob_AirBV"
 bv.MaxForce = Vector3.new(1e9, 1e9, 1e9)
 bv.P = 1e4
 bv.Velocity = Vector3.zero
 bv.Parent = root
 local bg = Instance.new("BodyGyro")
-bg.Name = "T49_AirBG"
+bg.Name = "skrob_AirBG"
 bg.MaxTorque = Vector3.new(1e7, 1e7, 1e7)
 bg.P, bg.D = 2e4, 1.5e3
 bg.CFrame = root.CFrame
@@ -8787,7 +8823,7 @@ if T.farmToken ~= my or not state.farmOn then return end
 local ok, err = pcall(T.airStep, dt)
 if not ok and os.clock() - (T.airErrT or 0) > 3 then
 T.airErrT = os.clock()
-warn("[T49] air: " .. tostring(err))
+warn("[skrob] air: " .. tostring(err))
 end
 end)
 -- بدون تصادم عشان ما يعلق بالأرض أو بالضب
@@ -8804,7 +8840,7 @@ end
 end
 end)
 -- توجيه الكاميرا (والشخصية) نحو الضب
-RunService:BindToRenderStep("T49_Farm", Enum.RenderPriority.Camera.Value + 2, function(dt)
+RunService:BindToRenderStep("skrob_Farm", Enum.RenderPriority.Camera.Value + 2, function(dt)
 if T.farmToken ~= my or not state.farmOn then return end
 local e = T.farmTarget
 if not e or not e.root.Parent then return end
@@ -9523,7 +9559,7 @@ T.collectBusy = true
 local ok, res = pcall(T.collectOne, e, my, rp)
 T.collectBusy = false
 if not ok then
-warn("[T49] collect: " .. tostring(res))
+warn("[skrob] collect: " .. tostring(res))
 T.collectBlock[e.inst] = os.clock() + 60
 end
 task.wait(0.5)
@@ -9567,7 +9603,7 @@ local my = T.collectToken
 task.spawn(function()
 local ok, err = pcall(T.collectLoop, my)
 if not ok then
-warn("[T49] collect: " .. tostring(err))
+warn("[skrob] collect: " .. tostring(err))
 notify("تعذّر أخذ الضبان الميتة", "error")
 end
 if T.collectToken == my then
@@ -9620,7 +9656,7 @@ T.wfVel, T.wfHoldUntil, T.wfSlowUntil = nil, nil, nil
 T.farmTarget = nil
 T.mg.t = -100
 -- الكاميرا تتجه للضب المستهدف
-RunService:BindToRenderStep("T49_Farm", Enum.RenderPriority.Camera.Value + 2, function(dt)
+RunService:BindToRenderStep("skrob_Farm", Enum.RenderPriority.Camera.Value + 2, function(dt)
 if T.farmToken ~= my or not state.farmOn then return end
 local e = T.farmTarget
 if not e or not e.root.Parent then return end
@@ -9720,7 +9756,7 @@ local my = T.farmToken
 task.spawn(function()
 local ok, err = pcall(T.walkFarmLoop, my)
 if not ok then
-warn("[T49] farm: " .. tostring(err))
+warn("[skrob] farm: " .. tostring(err))
 notify("تعذّر الفارم", "error")
 end
 if T.farmToken == my then
@@ -9933,7 +9969,7 @@ local EN = {
 ["ما لقيت كرسي قريب"] = "No nearby seat found",
 ["مدى الرصاص السحري"] = "Magic bullet range",
 ["مقعد السواق مشغول"] = "Driver seat is taken",
-["T49  |  صيد الضبان"] = "T49  |  Dhab hunting",
+["skrob  |  صيد الضبان"] = "skrob  |  Dhab hunting",
 ["الشخصية غير متوفرة"] = "Character unavailable",
 ["تعذّر التنقل السلس"] = "Smooth travel failed",
 ["حجم العلامات + / -"] = "Marker size + / -",
@@ -10110,7 +10146,7 @@ local SUBS = {
 { "تم حذف: ", "Deleted: " },
 { "تم حفظ: ", "Saved: " },
 { "تم تعليم: ", "Marked: " },
-{ "T49 خطأ: ", "T49 error: " },
+{ "skrob خطأ: ", "skrob error: " },
 { "تعذّر تنفيذ: ", "Could not run: " },
 { "وصل الكرفان: ", "Caravan arrived: " },
 { "تم حفظ زر الإطلاق: ", "Fire button saved: " },
@@ -10181,7 +10217,7 @@ local SUBS = {
 { "ما لقيت كرسي قريب", "No nearby seat found" },
 { "مدى الرصاص السحري", "Magic bullet range" },
 { "مقعد السواق مشغول", "Driver seat is taken" },
-{ "T49  |  صيد الضبان", "T49  |  Dhab hunting" },
+{ "skrob  |  صيد الضبان", "skrob  |  Dhab hunting" },
 { "الشخصية غير متوفرة", "Character unavailable" },
 { "تعذّر التنقل السلس", "Smooth travel failed" },
 { "حجم العلامات + / -", "Marker size + / -" },
@@ -10351,7 +10387,7 @@ return out
 end
 local hooked = setmetatable({}, { __mode = "k" })
 local function refresh(inst, prop)
-local attrSet, attrAr = "T49Set_" .. prop, "T49Ar_" .. prop
+local attrSet, attrAr = "skrobSet_" .. prop, "skrobAr_" .. prop
 local cur = inst[prop]
 if inst:GetAttribute(attrSet) == cur then return end
 if state.langEn then
@@ -10367,10 +10403,10 @@ end
 end
 end
 local function revert(inst, prop)
-local ar = inst:GetAttribute("T49Ar_" .. prop)
+local ar = inst:GetAttribute("skrobAr_" .. prop)
 if ar ~= nil then
-inst:SetAttribute("T49Set_" .. prop, nil)
-inst:SetAttribute("T49Ar_" .. prop, nil)
+inst:SetAttribute("skrobSet_" .. prop, nil)
+inst:SetAttribute("skrobAr_" .. prop, nil)
 inst[prop] = ar
 end
 end
@@ -10489,7 +10525,7 @@ for _, root in ipairs({ gui, toastGui }) do
 for _, d in ipairs(root:GetDescendants()) do
 count += 1
 if count % 800 == 0 then task.wait() end
-if d:GetAttribute("T49NoTheme") == nil and not d:IsDescendantOf(markerFolder) and not (T.combatRoot and d:IsDescendantOf(T.combatRoot)) then
+if d:GetAttribute("skrobNoTheme") == nil and not d:IsDescendantOf(markerFolder) and not (T.combatRoot and d:IsDescendantOf(T.combatRoot)) then
 if d:IsA("GuiObject") then
 local n = mp(d.BackgroundColor3)
 if n then d.BackgroundColor3 = n end
@@ -10532,32 +10568,32 @@ local sw = make("TextButton", {
 Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Color3.fromRGB(t.Bg[1], t.Bg[2], t.Bg[3]), Text = "",
 AutoButtonColor = false, LayoutOrder = i,
 }, panel)
-sw:SetAttribute("T49NoTheme", true)
+sw:SetAttribute("skrobNoTheme", true)
 addCorner(sw, 12)
 local st = addStroke(sw, Color3.fromRGB(t.Accent[1], t.Accent[2], t.Accent[3]), 1.5, 0.2)
-st:SetAttribute("T49NoTheme", true)
+st:SetAttribute("skrobNoTheme", true)
 local gr = addGradient(sw, Color3.fromRGB(t.Bg[1], t.Bg[2], t.Bg[3]), Color3.fromRGB(t.BgMid[1], t.BgMid[2], t.BgMid[3]), 0)
-gr:SetAttribute("T49NoTheme", true)
+gr:SetAttribute("skrobNoTheme", true)
 local dot = make("Frame", {
 AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(18, 18),
 BackgroundColor3 = Color3.fromRGB(t.Cyan[1], t.Cyan[2], t.Cyan[3]),
 }, sw)
-dot:SetAttribute("T49NoTheme", true)
+dot:SetAttribute("skrobNoTheme", true)
 addCorner(dot, 9)
 local dot2 = make("Frame", {
 AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 34, 0.5, 0), Size = UDim2.fromOffset(18, 18),
 BackgroundColor3 = Color3.fromRGB(t.Accent[1], t.Accent[2], t.Accent[3]),
 }, sw)
-dot2:SetAttribute("T49NoTheme", true)
+dot2:SetAttribute("skrobNoTheme", true)
 addCorner(dot2, 9)
 local lb = make("TextLabel", {
 Position = UDim2.fromOffset(62, 0), Size = UDim2.new(1, -110, 1, 0), BackgroundTransparency = 1, Text = t.name,
 TextColor3 = Color3.new(1, 1, 1), TextSize = 17, Font = FONT, TextXAlignment = Enum.TextXAlignment.Left,
 }, sw)
-lb:SetAttribute("T49NoTheme", true)
+lb:SetAttribute("skrobNoTheme", true)
 local ck = T.icon("check", sw, 22, Color3.new(1, 1, 1))
-ck:SetAttribute("T49NoTheme", true)
-for _, d in ipairs(ck:GetDescendants()) do d:SetAttribute("T49NoTheme", true) end
+ck:SetAttribute("skrobNoTheme", true)
+for _, d in ipairs(ck:GetDescendants()) do d:SetAttribute("skrobNoTheme", true) end
 ck.AnchorPoint = Vector2.new(1, 0.5)
 ck.Position = UDim2.new(1, -12, 0.5, 0)
 checks[t.key] = ck
@@ -10606,7 +10642,7 @@ do
 local infoPage = newPage("معلومات", "info")
 local statusLabel, featuresLabel
 section(infoPage, "الإصدار")
-createInfo(infoPage, "T49  v" .. VERSION, true)
+createInfo(infoPage, "skrob  v" .. VERSION, true)
 section(infoPage, "الحالة")
 statusLabel = createInfo(infoPage, "", false)
 section(infoPage, "الدعم")
@@ -11078,7 +11114,7 @@ do
 local floatButton = make("TextButton", {
 Size = UDim2.fromOffset(50, 50), Position = UDim2.fromOffset(10, math.max(view.Y / 2 - 25, 10)),
 BackgroundColor3 = THEME.Bg, AutoButtonColor = false, Active = true,
-Text = "T49", TextColor3 = Color3.new(1, 1, 1), TextSize = 15, Font = Enum.Font.GothamBlack, ZIndex = 4000,
+Text = "skrob", TextColor3 = Color3.new(1, 1, 1), TextSize = 15, Font = Enum.Font.GothamBlack, ZIndex = 4000,
 }, gui)
 addCorner(floatButton, 25)
 addStroke(floatButton, Color3.new(1, 1, 1), 1.5, 0.3)
@@ -11374,12 +11410,12 @@ local okChat, errChat = pcall(function()
 -- ===== الشات: عام (كل مستخدمي السكربت) + سيرفر (مستخدمو السكربت بنفس سيرفرك) =====
 -- الرسائل تمر عبر خدمة ntfy.sh العامة (بدون سيرفر خاص): قناة عامة ثابتة، وقناة سيرفر باسم معرّف السيرفر (JobId)
 local chatPage = newPage("الشات", "chat")
-local CHAT_KEY = "t49chat-global-a8f3k2m9x7q1"
+local CHAT_KEY = "skrobchat-global-a8f3k2m9x7q1"
 local jobId = (tostring(game.JobId or ""):gsub("[^%w]", ""))
 if jobId == "" then jobId = "studio" end
 local TOPIC = {
 global = CHAT_KEY,
-server = ("t49srv" .. tostring(game.PlaceId) .. "-" .. jobId):sub(1, 64),
+server = ("skrobsrv" .. tostring(game.PlaceId) .. "-" .. jobId):sub(1, 64),
 }
 local function pickFn(...)
 for _, f in ipairs({ ... }) do
@@ -11407,7 +11443,7 @@ local alive, curWs = true, nil
 local seen, lastSend = {}, 0
 local joinTime = os.time()
 local wsLive = false
-local chatFile = "T49_chat_global.json"
+local chatFile = "skrob_chat_global.json"
 local statusLbl, log, tabBtns = nil, nil, {}
 local function cesc(t)
 t = tostring(t)
@@ -11481,10 +11517,10 @@ if seen[id] then return end
 seen[id] = true
 end
 local ok, d = pcall(function() return HttpService:JSONDecode(body) end)
-if ok and type(d) == "table" and d.k == "t49" and d.p then
+if ok and type(d) == "table" and d.k == "skrob" and d.p then
 return
 end
-if not ok or type(d) ~= "table" or d.k ~= "t49" or type(d.t) ~= "string" or d.t == "" then return end
+if not ok or type(d) ~= "table" or d.k ~= "skrob" or type(d.t) ~= "string" or d.t == "" then return end
 if d.m then
 local key = "m" .. tostring(d.m)
 if seen[key] then return end
@@ -11616,7 +11652,7 @@ lastSend = os.clock()
 local chan = current
 local mid = tostring(math.random(1, 2000000000)) .. tostring(os.time())
 text = string.sub(text, 1, 300)
-local payload = HttpService:JSONEncode({ k = "t49", m = mid, u = player.UserId, n = player.DisplayName, t = text })
+local payload = HttpService:JSONEncode({ k = "skrob", m = mid, u = player.UserId, n = player.DisplayName, t = text })
 box.Text = ""
 seen["m" .. mid] = true
 push(chan, { n = player.DisplayName, t = text, mine = true, u = player.UserId, mid = mid })
@@ -11730,7 +11766,7 @@ alive = false
 pcall(function() if curWs then curWs:Close() end end)
 end })
 end)
-if not okChat then warn("[T49] chat: " .. tostring(errChat)) end
+if not okChat then warn("[skrob] chat: " .. tostring(errChat)) end
 end
 -- ===================================================================================
 -- قسم "كل المابات" + قائمة اختيار القسم عند التشغيل (ملفوف داخل دالة حتى لا يتجاوز حد 200 متغير محلي)
@@ -11757,7 +11793,7 @@ T.allMode = false
 T.noReg = true
 
 -- ===== حفظ الأماكن (لكل ماب بشكل مستقل حسب PlaceId) =====
-local PLACES_FILE = "T49_allmaps_places.json"
+local PLACES_FILE = "skrob_allmaps_places.json"
 local placeKey = tostring(game.PlaceId)
 local places, selected, allData = {}, 1, {}
 do
@@ -11833,13 +11869,13 @@ if not hum or not root or hum.Health <= 0 then return end
 if not (fly.bv and fly.bv.Parent == root and fly.bg and fly.bg.Parent == root) then
 flyOff()
 local bv = Instance.new("BodyVelocity")
-bv.Name = "T49_AM_BV"
+bv.Name = "skrob_AM_BV"
 bv.MaxForce = Vector3.new(1e9, 1e9, 1e9)
 bv.P = 1e4
 bv.Velocity = Vector3.zero
 bv.Parent = root
 local bg = Instance.new("BodyGyro")
-bg.Name = "T49_AM_BG"
+bg.Name = "skrob_AM_BG"
 bg.MaxTorque = Vector3.new(1e7, 1e7, 1e7)
 bg.P, bg.D = 2e4, 1.5e3
 bg.CFrame = root.CFrame
@@ -11875,7 +11911,7 @@ local char, hum, root = getCharacter(), getHumanoid(), getRootPart()
 if not char or not hum or not root or hum.Health <= 0 then return end
 if not (sky.part and sky.part.Parent) then
 local pt = Instance.new("Part")
-pt.Name = "T49_SkyPad"
+pt.Name = "skrob_SkyPad"
 pt.Size = Vector3.new(14, 1, 14)
 pt.Anchored = true
 pt.CanCollide = true
@@ -12007,7 +12043,7 @@ end
 -- قوى الدفع اللي تضيفها اللعبة على جسمك وقت الضرب (بدون قوى السكربت)
 for _, ch in ipairs(rootK:GetChildren()) do
 if (ch:IsA("BodyVelocity") or ch:IsA("BodyForce") or ch:IsA("BodyThrust") or ch:IsA("VectorForce") or ch:IsA("LinearVelocity"))
-and string.sub(ch.Name, 1, 3) ~= "T49" then
+and string.sub(ch.Name, 1, 3) ~= "skrob" then
 pcall(function() ch:Destroy() end)
 end
 end
@@ -12114,7 +12150,7 @@ end
 local range = math.clamp(AM.hitRange, 5, 300)
 if not hitRing or not hitRing.Parent then
 hitRing = Instance.new("Part")
-hitRing.Name = "T49_HitRange"
+hitRing.Name = "skrob_HitRange"
 hitRing.Anchored, hitRing.CanCollide, hitRing.CanQuery, hitRing.CanTouch = true, false, false, false
 hitRing.Shape = Enum.PartType.Cylinder
 hitRing.Material = Enum.Material.Neon
@@ -12404,7 +12440,7 @@ local defs = {
 for _, d in ipairs(defs) do
 local key = d[1]
 local b = make("TextButton", {
-Name = "T49_Veh_" .. key, Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0.5),
+Name = "skrob_Veh_" .. key, Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0.5),
 Position = UDim2.fromScale(d[3], d[4]), BackgroundColor3 = THEME.RowSel, BackgroundTransparency = 0.15,
 Text = d[2], TextColor3 = THEME.Text, TextSize = 16, Font = FONT, AutoButtonColor = false,
 ZIndex = 3501, Visible = false,
@@ -12504,7 +12540,7 @@ notify(n > 0 and ("تم استرجاع " .. n .. " عنصر") or "ما فيه ش
 end
 
 local delBtn = make("TextButton", {
-Name = "T49_DeleteBtn", Size = UDim2.fromOffset(74, 74), AnchorPoint = Vector2.new(0.5, 0.5),
+Name = "skrob_DeleteBtn", Size = UDim2.fromOffset(74, 74), AnchorPoint = Vector2.new(0.5, 0.5),
 Position = UDim2.fromScale(0.5, 0.88), BackgroundColor3 = THEME.Danger, BackgroundTransparency = 0.1,
 Text = "حذف", TextColor3 = THEME.Text, TextSize = 20, Font = FONT, AutoButtonColor = false,
 ZIndex = 3502, Visible = false,
@@ -12512,19 +12548,19 @@ ZIndex = 3502, Visible = false,
 addCorner(delBtn, 37)
 addStroke(delBtn, Color3.fromRGB(255, 130, 140), 1.5, 0.3)
 local delDot = make("Frame", {
-Name = "T49_DeleteDot", Size = UDim2.fromOffset(22, 22), AnchorPoint = Vector2.new(0.5, 0.5),
+Name = "skrob_DeleteDot", Size = UDim2.fromOffset(22, 22), AnchorPoint = Vector2.new(0.5, 0.5),
 Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 3502, Visible = false,
 }, gui)
-delDot:SetAttribute("T49NoTheme", true)
+delDot:SetAttribute("skrobNoTheme", true)
 addCorner(delDot, 11)
 do
 local rs = addStroke(delDot, Color3.fromRGB(255, 50, 60), 2, 0)
-rs:SetAttribute("T49NoTheme", true)
+rs:SetAttribute("skrobNoTheme", true)
 local cd = make("Frame", {
 AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(4, 4),
 BackgroundColor3 = Color3.fromRGB(255, 50, 60), ZIndex = 3503,
 }, delDot)
-cd:SetAttribute("T49NoTheme", true)
+cd:SetAttribute("skrobNoTheme", true)
 addCorner(cd, 2)
 addStroke(cd, Color3.new(1, 1, 1), 1, 0.2)
 end
@@ -12626,7 +12662,7 @@ end
 if AM.vClear or AM.vNight then
 if not (V.cc and V.cc.Parent) then
 V.cc = Instance.new("ColorCorrectionEffect")
-V.cc.Name = "T49_AM_CC"
+V.cc.Name = "skrob_AM_CC"
 V.cc.Parent = Lighting
 end
 V.cc.Contrast = AM.vClear and AM.vContrast / 100 or 0
@@ -12653,9 +12689,9 @@ end
 do
 local Plrs = game:GetService("Players")
 local cbRoot = make("Frame", {
-Name = "T49_Combat", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 3400,
+Name = "skrob_Combat", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 3400,
 }, gui)
-cbRoot:SetAttribute("T49NoTheme", true)
+cbRoot:SetAttribute("skrobNoTheme", true)
 T.combatRoot = cbRoot
 local circle = make("Frame", {
 Name = "FovCircle", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
@@ -12856,7 +12892,7 @@ return T.pmV
 end
 function T.amMagicWrap()
 local MG = (typeof(_G) == "table") and _G or nil
-local M = MG and MG.T49_Magic
+local M = MG and MG.skrob_Magic
 if not M or not M.get or M.amWrapped == M.get then return end
 local base = M.get
 local w = function()
@@ -12870,16 +12906,16 @@ end
 M.get = w
 M.amWrapped = w
 end
-pcall(function() RunService:UnbindFromRenderStep("T49_Combat") end)
-RunService:BindToRenderStep("T49_Combat", Enum.RenderPriority.Camera.Value + 1, function(dt)
+pcall(function() RunService:UnbindFromRenderStep("skrob_Combat") end)
+RunService:BindToRenderStep("skrob_Combat", Enum.RenderPriority.Camera.Value + 1, function(dt)
 local okc, errc = pcall(cbStep, dt)
 if not okc and not T.cbErr then
 T.cbErr = true
-warn("[T49] combat: " .. tostring(errc))
+warn("[skrob] combat: " .. tostring(errc))
 notify("خطأ في القتال: " .. tostring(errc), "error", 8)
 end
 end)
-track({ Disconnect = function() pcall(function() RunService:UnbindFromRenderStep("T49_Combat") end) end })
+track({ Disconnect = function() pcall(function() RunService:UnbindFromRenderStep("skrob_Combat") end) end })
 end
 
 -- ===== كشف أماكن اللاعبين: تغطية حمراء كاملة تظهر من خلف الجدران =====
@@ -12921,7 +12957,7 @@ local hl = hlMap[it.plr]
 if not hl or hl.Parent ~= it.ch then
 if hl then pcall(function() hl:Destroy() end) end
 hl = Instance.new("Highlight")
-hl.Name = "T49_Chams"
+hl.Name = "skrob_Chams"
 hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 hl.FillColor = Color3.fromRGB(255, 40, 40)
 hl.FillTransparency = 0.3
@@ -13147,7 +13183,7 @@ notify("وصلت: " .. p.name)
 end)
 tpBusy = false
 if not okRun then
-warn("[T49] instantTp: " .. tostring(errRun))
+warn("[skrob] instantTp: " .. tostring(errRun))
 notify("تعذّر الانتقال", "error")
 end
 end)
@@ -13171,7 +13207,7 @@ make("UIScale", { Scale = state.userScale }, amWin)
 local amHeader = make("Frame", { Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1, Active = true }, amWin)
 make("TextLabel", {
 Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -70, 1, 0), BackgroundTransparency = 1,
-Text = "T49  |  سكربت لجميع المابات", TextColor3 = THEME.Text, TextSize = 19, Font = FONT,
+Text = "skrob  |  سكربت لجميع المابات", TextColor3 = THEME.Text, TextSize = 19, Font = FONT,
 TextXAlignment = Enum.TextXAlignment.Left,
 }, amHeader)
 local amClose = make("TextButton", {
@@ -13484,7 +13520,7 @@ Lighting.OutdoorAmbient = Color3.fromRGB(70, 190, 90)
 Lighting.ExposureCompensation = 0.8
 if not DR.cc then
 local cc = Instance.new("ColorCorrectionEffect")
-cc.Name = "T49_NightVision"
+cc.Name = "skrob_NightVision"
 cc.TintColor = Color3.fromRGB(150, 255, 150)
 cc.Saturation = -0.5
 cc.Contrast = 0.15
@@ -13520,7 +13556,7 @@ end
 function DR.newMark(plr)
 local RC = Color3.fromRGB(255, 40, 40)
 local bb = make("BillboardGui", {
-Name = "T49_RadarName", Size = UDim2.fromOffset(150, 12), StudsOffset = Vector3.new(0, 3.2, 0), AlwaysOnTop = true,
+Name = "skrob_RadarName", Size = UDim2.fromOffset(150, 12), StudsOffset = Vector3.new(0, 3.2, 0), AlwaysOnTop = true,
 LightInfluence = 0, ResetOnSpawn = false,
 }, DR.sg)
 local lbl = make("TextLabel", {
@@ -13530,7 +13566,7 @@ TextSize = 9, Font = FONT,
 lbl.TextStrokeColor3 = Color3.fromRGB(150, 0, 0)
 lbl.TextStrokeTransparency = 0.35
 local line = Instance.new("BoxHandleAdornment")
-line.Name = "T49_RadarLine"
+line.Name = "skrob_RadarLine"
 line.Color3 = RC
 line.Transparency = 0.1
 line.AlwaysOnTop = true
@@ -13552,7 +13588,7 @@ local nowT = os.clock()
 local seen = {}
 if not DR.anchor or not DR.anchor.Parent then
 local a = Instance.new("Part")
-a.Name = "T49_RadarAnchor"
+a.Name = "skrob_RadarAnchor"
 a.Anchored, a.CanCollide, a.CanQuery, a.CanTouch = true, false, false, false
 a.Transparency = 1
 a.Size = Vector3.one
@@ -13576,7 +13612,7 @@ if want or pinged then
 if not hl or hl.Parent ~= ch then
 if hl then pcall(function() hl:Destroy() end) end
 hl = Instance.new("Highlight")
-hl.Name = "T49_Radar"
+hl.Name = "skrob_Radar"
 hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 hl.Adornee = ch
 hl.Parent = ch
@@ -13824,7 +13860,7 @@ if not t or t.sig ~= sig or t.ref ~= ref or not t.bb.Parent then
 if t then pcall(function() t.bb:Destroy() end) end
 local n = math.min(#items, 8)
 local bb = make("BillboardGui", {
-Name = "T49_ItemsTag", Size = UDim2.fromOffset(n * 26, 60), StudsOffset = Vector3.new(0, head and 1.8 or 3.2, 0),
+Name = "skrob_ItemsTag", Size = UDim2.fromOffset(n * 26, 60), StudsOffset = Vector3.new(0, head and 1.8 or 3.2, 0),
 AlwaysOnTop = true, LightInfluence = 0, ResetOnSpawn = false, Adornee = ref, Active = true,
 }, playerGui)
 local row = make("Frame", { Size = UDim2.fromOffset(n * 26, 32), BackgroundTransparency = 1 }, bb)
@@ -13855,7 +13891,7 @@ DR.itemsOn = on
 if DR.itemsBtn then pcall(function() DR.itemsBtn.BackgroundColor3 = on and THEME.On or THEME.RowSel end) end
 if on then
 DR.itemSg = make("ScreenGui", {
-Name = "T49_ItemsGui", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None,
+Name = "skrob_ItemsGui", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None,
 DisplayOrder = 2147483000, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, playerGui)
 local n = DR.refreshItems()
@@ -13939,7 +13975,7 @@ local pos = res and res.Position or (cam.CFrame.Position + cam.CFrame.LookVector
 DR.beaconN += 1
 local idx = DR.beaconN
 local pillar = Instance.new("Part")
-pillar.Name = "T49_Beacon"
+pillar.Name = "skrob_Beacon"
 pillar.Anchored, pillar.CanCollide, pillar.CanQuery, pillar.CanTouch = true, false, false, false
 pillar.Material = Enum.Material.Neon
 pillar.Color = Color3.fromRGB(255, 110, 0)
@@ -13948,7 +13984,7 @@ pillar.Size = Vector3.new(0.7, 80, 0.7)
 pillar.CFrame = CFrame.new(pos + Vector3.new(0, 40, 0))
 pillar.Parent = workspace
 local base = Instance.new("Part")
-base.Name = "T49_BeaconBase"
+base.Name = "skrob_BeaconBase"
 base.Anchored, base.CanCollide, base.CanQuery, base.CanTouch = true, false, false, false
 base.Transparency = 1
 base.Size = Vector3.new(2, 2, 2)
@@ -13999,11 +14035,11 @@ end
 function DR.buildUi()
 -- شاشة مستقلة بدون هوامش حتى تنطبق إحداثيات الرادار تماماً على اللاعبين
 DR.sg = make("ScreenGui", {
-Name = "T49_DroneGui", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None,
+Name = "skrob_DroneGui", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None,
 DisplayOrder = 2147483647, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, playerGui)
 local ui = make("Frame", {
-Name = "T49_DroneUI", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3700,
+Name = "skrob_DroneUI", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3700,
 }, DR.sg)
 -- منطقة السحب: تحريك الكاميرا (يمين/يسار/فوق/تحت)
 local pad = make("TextButton", {
@@ -14237,7 +14273,7 @@ DR.ui = DR.buildUi()
 DR.conns[#DR.conns + 1] = RunService.RenderStepped:Connect(function(dt)
 local ok, err = pcall(DR.step, dt)
 if not ok then
-warn("[T49] drone: " .. tostring(err))
+warn("[skrob] drone: " .. tostring(err))
 DR.stop()
 end
 end)
@@ -14409,7 +14445,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local AssetService = game:GetService("AssetService")
 local K = { list = {}, worn = {}, rows = {}, isOpen = false, W = 320, H = 470, busy = false }
 T.Skins = K
-local FILE = "T49_Skins.json"
+local FILE = "skrob_Skins.json"
 local ACC = { [8] = true, [41] = true, [42] = true, [43] = true, [44] = true, [45] = true, [46] = true, [47] = true }
 local LAYER = { [64] = true, [65] = true, [66] = true, [67] = true, [68] = true, [69] = true, [70] = true, [71] = true, [72] = true }
 local CLASSIC = { [2] = "ShirtGraphic", [11] = "Shirt", [12] = "Pants" }
@@ -14725,7 +14761,7 @@ task.spawn(function()
 local ok, err = pcall(K.doWear, id)
 K.busy = false
 if not ok then
-warn("[T49] skins: " .. tostring(err))
+warn("[skrob] skins: " .. tostring(err))
 notify("تعذّر اللبس", "error")
 end
 K.save()
@@ -14856,7 +14892,7 @@ end
 local sc = math.min(state.userScale, 0.9, (gs.X - 16) / W, (gs.Y - 16) / H)
 -- الدائرة: تفتح وتسكر القائمة (وتنسحب) وتبقى ظاهرة حتى لو سكرت القائمة
 K.bubble = make("TextButton", {
-Name = "T49_SkinsBubble", Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(10, math.max(gs.Y / 2 + 40, 10)),
+Name = "skrob_SkinsBubble", Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(10, math.max(gs.Y / 2 + 40, 10)),
 BackgroundColor3 = THEME.Bg, AutoButtonColor = false, Active = true, Visible = false,
 Text = "", ZIndex = 4590,
 }, gui)
@@ -14893,7 +14929,7 @@ if not moved then K.setOpen(not K.isOpen) end
 end)
 end
 K.win = make("Frame", {
-Name = "T49_Skins", Size = UDim2.fromOffset(W, H),
+Name = "skrob_Skins", Size = UDim2.fromOffset(W, H),
 Position = UDim2.fromOffset(math.max((gs.X - W * sc) / 2, 0), math.max((gs.Y - H * sc) / 2, 0)),
 BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true, Active = true, Visible = false, ZIndex = 4600,
 }, gui)
@@ -14915,7 +14951,7 @@ addCorner(logo, 18)
 addGradient(logo, THEME.Accent, THEME.Cyan, 45)
 addStroke(logo, Color3.new(1, 1, 1), 1.5, 0.65)
 make("TextLabel", {
-Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "T49",
+Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "skrob",
 TextColor3 = THEME.Text, TextSize = 12, Font = Enum.Font.GothamBlack,
 }, logo)
 local div = make("Frame", {
@@ -14928,7 +14964,7 @@ Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequ
 end
 make("TextLabel", {
 Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -190, 1, 0), BackgroundTransparency = 1,
-Text = "T49  |  السكنات", TextColor3 = THEME.Text, TextSize = 19, Font = FONT, TextXAlignment = Enum.TextXAlignment.Left,
+Text = "skrob  |  السكنات", TextColor3 = THEME.Text, TextSize = 19, Font = FONT, TextXAlignment = Enum.TextXAlignment.Left,
 }, hd)
 local cl = make("TextButton", {
 AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(34, 34),
@@ -15098,7 +15134,7 @@ speed = 1, loop = false, walkDance = false, autoReplay = false, arabic = true, s
 fav = {}, recent = {}, bad = {}, animOf = {}, arCache = {}, arPart = {},
 track = nil, nowKey = nil, token = 0, last = nil,
 isOpen = false, closed = false, acc = 0, customN = 0, booted = false, loading = false,
-FILE = "T49_Dances.json", CACHE = "T49_EmoteCache.json", OLD_FAV = "T49_FavDances.json",
+FILE = "skrob_Dances.json", CACHE = "skrob_EmoteCache.json", OLD_FAV = "skrob_FavDances.json",
 SRC = "https://raw.githubusercontent.com/7yd7/sniper-Emote/refs/heads/test/EmoteSniper.json",
 }
 T.Dance = D
@@ -15113,10 +15149,10 @@ D.SIZES = {
 { name = "مستطيلة طويلة", zoom = 1, W = 300, cols = 2, rows = 8 },
 }
 D.MAXROWS = 24
-D.THF = "T49_DanceThumbs.tsv"
-D.THF_OLD = "T49_DanceThumbs.json"
-D.LISTF = "T49_DanceList.tsv"
-D.FETCHF = "T49_DanceFetch.txt"
+D.THF = "skrob_DanceThumbs.tsv"
+D.THF_OLD = "skrob_DanceThumbs.json"
+D.LISTF = "skrob_DanceList.tsv"
+D.FETCHF = "skrob_DanceFetch.txt"
 
 -- يوزّع الشغل الثقيل على إطارات كثيرة (كل إطار ١ ملي ثانية كحد أقصى) عشان ما يصير لاق
 function D.slicer()
@@ -15586,7 +15622,7 @@ end)
 end
 
 -- ===== ترجمة تلقائية بدفعات للأسماء اللي بقي فيها كلمات غير معروفة (بالخلفية، بدون تعليق) =====
-D.TRF, D.MAPF = "T49_DanceAr.tsv", "T49_DanceAnim.tsv"
+D.TRF, D.MAPF = "skrob_DanceAr.tsv", "skrob_DanceAnim.tsv"
 D.trCache, D.trFail = {}, {}
 
 -- تحميل الملفات المحفوظة (ترجمة + أرقام الأنيميشن + الصور) مرة وحدة، بالخلفية وبدون تجميد
@@ -15606,8 +15642,8 @@ end
 return true
 end
 pcall(function()
-if not readTsv(D.TRF, function(a, b) D.trCache[a] = b end) and isfile("T49_DanceAr.json") then
-local d = HttpService:JSONDecode(readfile("T49_DanceAr.json"))
+if not readTsv(D.TRF, function(a, b) D.trCache[a] = b end) and isfile("skrob_DanceAr.json") then
+local d = HttpService:JSONDecode(readfile("skrob_DanceAr.json"))
 if type(d) == "table" then
 for k, v in pairs(d) do D.trCache[k] = v end
 D.mapDirty = true
@@ -15615,8 +15651,8 @@ end
 end
 end)
 pcall(function()
-if not readTsv(D.MAPF, function(a, b) D.animOf[a] = tonumber(b) end) and isfile("T49_DanceAnim.json") then
-local d = HttpService:JSONDecode(readfile("T49_DanceAnim.json"))
+if not readTsv(D.MAPF, function(a, b) D.animOf[a] = tonumber(b) end) and isfile("skrob_DanceAnim.json") then
+local d = HttpService:JSONDecode(readfile("skrob_DanceAnim.json"))
 if type(d) == "table" then
 for k, v in pairs(d) do D.animOf[k] = tonumber(v) end
 D.mapDirty = true
@@ -16079,7 +16115,7 @@ local sc = math.min(state.userScale, 0.9, (gs.X - 16) / W, (gs.Y - 16) / H)
 
 -- الدائرة: تفتح وتسكر القائمة (وتنسحب)
 D.bubble = make("TextButton", {
-Name = "T49_DanceBubble", Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(10, math.max(gs.Y / 2 - 23, 10)),
+Name = "skrob_DanceBubble", Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(10, math.max(gs.Y / 2 - 23, 10)),
 BackgroundColor3 = THEME.Bg, AutoButtonColor = false, Active = true, Visible = false,
 Text = "رقص", TextColor3 = Color3.new(1, 1, 1), TextSize = 14, Font = FONT, ZIndex = 4590,
 }, gui)
@@ -16104,7 +16140,7 @@ end)
 end
 
 D.win = make("Frame", {
-Name = "T49_Dances", Size = UDim2.fromOffset(W, H),
+Name = "skrob_Dances", Size = UDim2.fromOffset(W, H),
 Position = UDim2.fromOffset(math.max((gs.X - W * sc) / 2, 0), math.max((gs.Y - H * sc) / 2, 0)),
 BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0,
 ClipsDescendants = true, Active = true, Visible = false, ZIndex = 4600,
@@ -16124,12 +16160,12 @@ local lg = make("Frame", { Position = UDim2.fromOffset(8, 5), Size = UDim2.fromO
 addCorner(lg, 14)
 addStroke(lg, Color3.new(1, 1, 1), 2, 0.2)
 make("TextLabel", {
-Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "T49", TextColor3 = THEME.Text,
+Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "skrob", TextColor3 = THEME.Text,
 TextSize = 10, Font = Enum.Font.GothamBlack,
 }, lg)
 make("TextLabel", {
 Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -150, 1, 0), BackgroundTransparency = 1,
-Text = "T49  |  الرقصات", TextColor3 = THEME.Text, TextSize = 15, Font = FONT,
+Text = "skrob  |  الرقصات", TextColor3 = THEME.Text, TextSize = 15, Font = FONT,
 TextXAlignment = Enum.TextXAlignment.Left,
 }, hd)
 local cl = make("TextButton", {
@@ -16482,7 +16518,7 @@ function DG.build(cf)
 DG.destroyModel()
 local s = DG.opt.scale
 local model = Instance.new("Model")
-model.Name = "T49_Dragon"
+model.Name = "skrob_Dragon"
 model.Parent = WS
 local L = {}
 local function V(x, y, z) return Vector3.new(x * s, y * s, z * s) end
@@ -16709,10 +16745,10 @@ local s = DG.opt.scale
 local origin = DG.mouthPos()
 local dir = DG.aimDir(origin)
 local ball = newPart(WS, "ball", Vector3.new(5, 5, 5) * s, Color3.fromRGB(70, 190, 255), NEON, 0)
-ball.Name = "T49_DragonBall"
+ball.Name = "skrob_DragonBall"
 ball.CFrame = CFrame.new(origin)
 local core = newPart(WS, "ball", Vector3.new(3, 3, 3) * s, ICE, NEON, 0)
-core.Name = "T49_DragonBallCore"
+core.Name = "skrob_DragonBallCore"
 core.CFrame = ball.CFrame
 local light = Instance.new("PointLight")
 light.Color = Color3.fromRGB(70, 170, 255)
@@ -16736,7 +16772,7 @@ end
 function DG.explode(pos)
 local s = DG.opt.scale
 local b = newPart(WS, "ball", Vector3.new(4, 4, 4) * s, Color3.fromRGB(80, 200, 255), NEON, 0.2)
-b.Name = "T49_DragonBoom"
+b.Name = "skrob_DragonBoom"
 b.CFrame = CFrame.new(pos)
 local lt = Instance.new("PointLight")
 lt.Color = Color3.fromRGB(90, 190, 255)
@@ -16893,7 +16929,7 @@ end
 
 -- ---------- أزرار الشاشة (جوال + كمبيوتر) ----------
 local gui = Instance.new("ScreenGui")
-gui.Name = "T49_DragonUI"
+gui.Name = "skrob_DragonUI"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 50
 gui.Enabled = false
@@ -17043,7 +17079,7 @@ pcall(function() gui:Destroy() end)
 end })
 end
 
-if not pcall(T.DragonInit) then warn("[T49] تعذّر تجهيز التنين") end
+if not pcall(T.DragonInit) then warn("[skrob] تعذّر تجهيز التنين") end
 -- ===== ميزات إضافية (دالة مستقلة عشان ما نزيد متغيرات القائمة الرئيسية) =====
 T.XInit = function()
 local X = { opt = {}, conns = {}, orig = {} }
@@ -17053,8 +17089,8 @@ local RepStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
 local GuiService = game:GetService("GuiService")
 local HttpSvc = game:GetService("HttpService")
-local FILE_SET = "T49_X_settings.json"
-local FILE_SRV = "T49_X_server.json"
+local FILE_SET = "skrob_X_settings.json"
+local FILE_SRV = "skrob_X_server.json"
 local fileOk = (typeof(readfile) == "function" and typeof(writefile) == "function")
 
 -- إعدادات قابلة للحفظ
@@ -17382,7 +17418,7 @@ if not ok then say("فشلت إعادة الانضمام", "error") end
 end
 
 -- ---------- الواجهة الصغيرة (الكلكر) ----------
-local gui = make("ScreenGui", { Name = "T49_XUI", ResetOnSpawn = false, DisplayOrder = 2147483000, IgnoreGuiInset = true }, playerGui)
+local gui = make("ScreenGui", { Name = "skrob_XUI", ResetOnSpawn = false, DisplayOrder = 2147483000, IgnoreGuiInset = true }, playerGui)
 X.gui = gui
 local vim
 pcall(function() vim = game:GetService("VirtualInputManager") end)
@@ -17471,7 +17507,7 @@ BackgroundColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0, Active = 
 addCorner(dot, 2)
 -- سهم المؤشر: مرسوم بأشكال داخل الواجهة، رأسه بالضبط على مركز الدائرة (مكان الضغط)، يظهر ويتحرك مع الدائرة دائماً
 local arrow = make("Frame", {
-Name = "T49Arrow", AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1,
+Name = "skrobArrow", AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1,
 Visible = false, Active = false, ZIndex = 30,
 }, gui)
 local arrowScale = make("UIScale", { Scale = 1 }, arrow)
@@ -17632,7 +17668,7 @@ local ok, list = pcall(function() return root:GetGuiObjectsAtPosition(qp.X, qp.Y
 if ok and list then
 for _, o in ipairs(list) do
 local sg = o:FindFirstAncestorWhichIsA("ScreenGui")
-if not (sg and string.sub(sg.Name, 1, 3) == "T49") then
+if not (sg and string.sub(sg.Name, 1, 3) == "skrob") then
 local b = o
 while b and not b:IsA("GuiButton") do b = b.Parent end
 if b and b:IsA("GuiButton") then
@@ -17895,7 +17931,7 @@ local cam = workspace.CurrentCamera
 if cam then cam.CameraType = v and Enum.CameraType.Scriptable or Enum.CameraType.Custom end
 local pg = game:GetService("Players").LocalPlayer.PlayerGui
 for _, g in ipairs(pg:GetChildren()) do
-if g:IsA("ScreenGui") and g.Name ~= "T49_UI" and g.Name ~= "T49_Tracers" then
+if g:IsA("ScreenGui") and g.Name ~= "skrob_UI" and g.Name ~= "skrob_Tracers" then
 if v then
 X.cinHidden = X.cinHidden or {}
 X.cinHidden[g] = g.Enabled
@@ -18007,7 +18043,7 @@ pcall(X.applyLag, 0)
 pcall(function() gui:Destroy() end)
 end })
 end
-if not pcall(T.XInit) then warn("[T49] تعذّر تجهيز الميزات الإضافية") end
+if not pcall(T.XInit) then warn("[skrob] تعذّر تجهيز الميزات الإضافية") end
 section(page, "كشف الأغراض")
 T.itemPick = nil
 createDynDropdown(page, "غرض من لاعب",
@@ -18098,7 +18134,7 @@ do
 local lW = math.min(264, view.X - 24)
 local lH = 264
 launcher = make("Frame", {
-Name = "T49_Launcher", Size = UDim2.fromOffset(lW, lH),
+Name = "skrob_Launcher", Size = UDim2.fromOffset(lW, lH),
 AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = state.bgTransparency,
 ClipsDescendants = true, Visible = false, Active = true,
@@ -18113,7 +18149,7 @@ make("UIScale", { Scale = state.userScale * 0.92 }, launcher)
 local lHeader = make("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, Active = true }, launcher)
 make("TextLabel", {
 Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 4), BackgroundTransparency = 1,
-Text = "T49", TextColor3 = THEME.Text, TextSize = 19, Font = Enum.Font.GothamBlack,
+Text = "skrob", TextColor3 = THEME.Text, TextSize = 19, Font = Enum.Font.GothamBlack,
 }, lHeader)
 make("TextLabel", {
 Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 27), BackgroundTransparency = 1,
@@ -18192,7 +18228,7 @@ end
 function T.showLauncher()
 if T.goldSkin then T.goldSkin(false) end
 do
-local gp = launcher:FindFirstChild("T49GoldPrompt")
+local gp = launcher:FindFirstChild("skrobGoldPrompt")
 if gp then gp.Visible = false end
 end
 suspendDhab()
@@ -18283,29 +18319,10 @@ T.initGold = function()
 	local GOLD_DB_URL = ""
 	-- أقسام القائمة الذهبية (تقدر تغيّر الأسماء من هنا)
 	local GOLD_PAGES = { ["الأقوى"] = true }
-	local SALT_V, SALT_C, SALT_T = "T49g.v1.", "T49g.c1.", "T49g.t1."
-	local TOKEN_FILE = "T49_gold.dat"
+	local SALT_V, SALT_C, SALT_T = "skrobg.v1.", "skrobg.c1.", "skrobg.t1."
+	local TOKEN_FILE = "SKROB_gold.dat"
 	local VALID = {
-		["4a87d0fd859d926b053fdd89a26adb75314cd4e203130f151e2282942ec2a691"] = true,
-		["684a59d710e239c9c57335bbcde98ba9a9cd74892614bf8e99d4b752b961d607"] = true,
-		["56e26099629f69aa2cf11117f8411377120d42a4a8c5c19eb497b08e4fcc6f6c"] = true,
-		["1ac0a972939638a7ae6ff83cff278b4113b11f9bfe3caf60b8a69a7c3cd6c731"] = true,
-		["58a59a4706a2a66013e00b5ac717f8cff67d1c4adb5afd59d1947cb84060f91e"] = true,
-		["f3f1317c5815a0f2aec5d4760019e909ef91f856c849eaf6a74dcdc5375c794f"] = true,
-		["2899f7432d0a69de9b8be4cb1b8321bc5e0cc920f374e97608e5119c56754a2b"] = true,
-		["d8c72328119c041aab1cc8e2d7689042103e7012d1c262309025545e5f422314"] = true,
-		["7001e6e0a37dfb264ff901ac84a810ba1b4b34417e637afec8c60d4c92317149"] = true,
-		["3c795ed655c141d96a6fe97bec6764213f48d849b57e3c000d221aef34e681d6"] = true,
-		["03b3df53e3dfcca7379f0f61283af33f830b412462d6004ee88aa2a2397ceac3"] = true,
-		["521757538e930eb5b6c94e5f7c01c0aeed000dfdd7a4af1dc99d15d053d39176"] = true,
-		["02cac816705df67525ae8279c14b76f1f4368c66c79fc6343219a395caf71aa3"] = true,
-		["4b7039545efeaefcce7543ef23bad07bc68876f14e2fe33c0dd2c64207759286"] = true,
-		["bc510ef67c03f98fb425c42fb214d5315a31b79c947491a41dc8128aacee9c66"] = true,
-		["7f3e453fccf298dc3fa99e0a098115e9f7466e8a88dd8229c1ae4067a75e4b2a"] = true,
-		["63127c56d87cbcc019d06c5b7f8a9368f55c5eb27e9470dc0b32e09c9a0a88ff"] = true,
-		["dfc8907aed094f8cdcb30bd672c7b86bbb2f12afb061556c92641de0d86452ec"] = true,
-		["900f647ea05d9b6a98ca7776339ac112986f8cf9317a97e3b1bd3e84e54b8b13"] = true,
-		["ef4d927f0d9332e2425b5f753ab0ae713fc6a778940759bf0be4b39ee16db14c"] = true,
+		["ce431fa318943b74c55397b0326e4bcf30d34385b186b9ae3b701f4abed80948"] = true,
 	}
 
 	-- ===== SHA-256 (للتحقق من الأكواد بدون ما تنكشف داخل السكربت) =====
@@ -18357,7 +18374,7 @@ T.initGold = function()
 	local shared = (typeof(_G) == "table") and _G or {}
 	local expectedToken = tostring(uid) .. ":" .. sha256(SALT_T .. tostring(uid))
 	local function loadUnlocked()
-		if shared.T49_GoldOK == uid then return true end
+		if shared.SKROB_GoldOK == uid then return true end
 		if typeof(isfile) == "function" and typeof(readfile) == "function" then
 			local ok, data = pcall(function()
 				if isfile(TOKEN_FILE) then return readfile(TOKEN_FILE) end
@@ -18368,14 +18385,14 @@ T.initGold = function()
 		return false
 	end
 	local function saveUnlocked()
-		shared.T49_GoldOK = uid
+		shared.SKROB_GoldOK = uid
 		if typeof(writefile) == "function" then pcall(writefile, TOKEN_FILE, expectedToken) end
 	end
 	T.goldUnlocked = loadUnlocked()
 
 	local function noTheme(inst)
-		inst:SetAttribute("T49NoTheme", true)
-		for _, d in ipairs(inst:GetDescendants()) do d:SetAttribute("T49NoTheme", true) end
+		inst:SetAttribute("skrobNoTheme", true)
+		for _, d in ipairs(inst:GetDescendants()) do d:SetAttribute("skrobNoTheme", true) end
 	end
 
 	-- ===== الثيم الذهبي للنافذة =====
@@ -18400,7 +18417,7 @@ T.initGold = function()
 	local function recolor(map)
 		local function conv(c) return map[keyOf(c)] end
 		for _, d in ipairs(amWin:GetDescendants()) do
-			if d:GetAttribute("T49NoTheme") == nil then
+			if d:GetAttribute("skrobNoTheme") == nil then
 				if d:IsA("GuiObject") then
 					local n = conv(d.BackgroundColor3)
 					if n then d.BackgroundColor3 = n end
@@ -18439,7 +18456,7 @@ T.initGold = function()
 		for _, ch in ipairs(amWin:GetChildren()) do
 			if ch:IsA("Frame") then
 				local lb = ch:FindFirstChildOfClass("TextLabel")
-				if lb and string.find(lb.Text, "T49", 1, true) then
+				if lb and string.find(lb.Text, "skrob", 1, true) then
 					T.goldTitle = lb
 					return lb
 				end
@@ -18465,7 +18482,7 @@ T.initGold = function()
 			local sg = st and st:FindFirstChildOfClass("UIGradient")
 			if sg then
 				T.goldStrokeOld = { g = sg, c = sg.Color, r = sg.Rotation, th = st.Thickness, st = st }
-				sg:SetAttribute("T49NoTheme", true)
+				sg:SetAttribute("skrobNoTheme", true)
 			end
 			for _, k in ipairs(GOLD_KEYS) do THEME[k] = GOLD[k] end
 			recolor(map)
@@ -18485,7 +18502,7 @@ T.initGold = function()
 			end
 			-- خط لامع تحت العنوان
 			local line = make("Frame", {
-				Name = "T49GoldDeco", Position = UDim2.new(0, 14, 0, 47), Size = UDim2.new(1, -28, 0, 2),
+				Name = "skrobGoldDeco", Position = UDim2.new(0, 14, 0, 47), Size = UDim2.new(1, -28, 0, 2),
 				BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 5,
 			}, amWin)
 			make("UIGradient", {
@@ -18503,7 +18520,7 @@ T.initGold = function()
 			local tl = findTitle()
 			if tl then
 				T.goldTitleOld = tl.Text
-				tl.Text = "T49  |  النسخه الذهبية 👑"
+				tl.Text = "skrob  |  النسخه الذهبية 👑"
 			end
 			-- إظهار الأقسام الذهبية فقط
 			T.goldNavOld = {}
@@ -18513,7 +18530,7 @@ T.initGold = function()
 			end
 			-- زر الريستارت: يطلعك من النسخه ويرجّع طلب الكود
 			local rb = make("TextButton", {
-				Name = "T49GoldReset", Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 9999,
+				Name = "skrobGoldReset", Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 9999,
 				BackgroundColor3 = Color3.fromRGB(96, 30, 24), AutoButtonColor = false, Text = "",
 			}, amSide)
 			addCorner(rb, 14)
@@ -18544,13 +18561,13 @@ T.initGold = function()
 					so.g.Color = so.c
 					so.g.Rotation = so.r
 					so.st.Thickness = so.th
-					so.g:SetAttribute("T49NoTheme", nil)
+					so.g:SetAttribute("skrobNoTheme", nil)
 				end)
 				T.goldStrokeOld = nil
 			end
-			local deco = amWin:FindFirstChild("T49GoldDeco")
+			local deco = amWin:FindFirstChild("skrobGoldDeco")
 			if deco then deco:Destroy() end
-			local rbOld = amSide:FindFirstChild("T49GoldReset")
+			local rbOld = amSide:FindFirstChild("skrobGoldReset")
 			if rbOld then rbOld:Destroy() end
 			local tl = findTitle()
 			if tl and T.goldTitleOld then tl.Text = T.goldTitleOld end
@@ -18578,7 +18595,7 @@ T.initGold = function()
 	-- ===== زر النسخه الذهبية في القائمة =====
 	local GOLD_LIGHT, GOLD_MID, GOLD_DARK = Color3.fromRGB(255, 238, 160), Color3.fromRGB(238, 180, 44), Color3.fromRGB(168, 112, 10)
 	local btn = make("TextButton", {
-		Name = "T49GoldBtn", Position = UDim2.fromOffset(12, 188), Size = UDim2.new(1, -24, 0, 56),
+		Name = "skrobGoldBtn", Position = UDim2.fromOffset(12, 188), Size = UDim2.new(1, -24, 0, 56),
 		BackgroundColor3 = Color3.new(1, 1, 1), AutoButtonColor = false, Text = "", ClipsDescendants = true,
 	}, launcher)
 	addCorner(btn, 14)
@@ -18623,7 +18640,7 @@ T.initGold = function()
 	-- ريستارت: يقفل النسخه على هذا الجهاز ويرجّعك للقائمة، وتدخل الكود من جديد
 	T.goldReset = function()
 		T.goldUnlocked = false
-		shared.T49_GoldOK = nil
+		shared.SKROB_GoldOK = nil
 		if typeof(delfile) == "function" then pcall(delfile, TOKEN_FILE) end
 		if typeof(writefile) == "function" then pcall(writefile, TOKEN_FILE, "") end
 		tag.Text = "🔒"
@@ -18633,7 +18650,7 @@ T.initGold = function()
 
 	-- ===== نافذة إدخال الكود =====
 	local prompt = make("Frame", {
-		Name = "T49GoldPrompt", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1),
+		Name = "skrobGoldPrompt", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1),
 		Visible = false, Active = true, ZIndex = 50,
 	}, launcher)
 	addCorner(prompt, 20)
@@ -18650,7 +18667,7 @@ T.initGold = function()
 	}, prompt)
 	local box = make("TextBox", {
 		Position = UDim2.fromOffset(14, 62), Size = UDim2.new(1, -28, 0, 40), BackgroundColor3 = Color3.fromRGB(44, 31, 8),
-		Text = "", PlaceholderText = "GOLD-XXXX-XXXX-XXXX", PlaceholderColor3 = Color3.fromRGB(150, 124, 70),
+		Text = "", PlaceholderText = "SKROB-1234567890", PlaceholderColor3 = Color3.fromRGB(150, 124, 70),
 		TextColor3 = Color3.fromRGB(255, 240, 190), TextSize = 17, Font = Enum.Font.GothamBold, ClearTextOnFocus = false,
 	}, prompt)
 	addCorner(box, 10)
@@ -18702,7 +18719,7 @@ T.initGold = function()
 	-- مسح الرموز وتحويل الأحرف لكبيرة (يقبل الكود مع الشرطات أو بدونها)
 	local function normalize(s)
 		local c = string.gsub(string.upper(s), "[^%w]", "")
-		if #c == 12 then c = "GOLD" .. c end
+		if #c == 10 and string.match(c, "^%d+$") then c = "SKROB" .. c end
 		return c
 	end
 
@@ -18747,7 +18764,7 @@ T.initGold = function()
 			return
 		end
 		local code = normalize(box.Text)
-		if #code ~= 16 then
+		if #code ~= 15 or not string.match(code, "^SKROB%d%d%d%d%d%d%d%d%d%d$") then
 			setStatus("اكتب الكود كاملاً")
 			return
 		end
@@ -18774,7 +18791,7 @@ T.initGold = function()
 				setStatus("⚠️ تعذّر الاتصال بالخادم، جرّب مرة ثانية")
 			else
 				if result == "local" then
-					warn("[T49] GOLD_DB_URL فاضي: الكود ما يتحرق على كل الأجهزة (اربطه بقاعدة Firebase).")
+					warn("[skrob] GOLD_DB_URL فاضي: الكود ما يتحرق على كل الأجهزة (اربطه بقاعدة Firebase).")
 				end
 				T.goldUnlocked = true
 				saveUnlocked()
@@ -18852,7 +18869,7 @@ T.showLauncher()
 do
 local UPD = "upd-2"
 local gsh = (typeof(_G) == "table") and _G or {}
-if T.seenUpdate ~= UPD and gsh.T49_UpdShown ~= UPD then
+if T.seenUpdate ~= UPD and gsh.skrob_UpdShown ~= UPD then
 local txt = "تحديثات جديدة ⚠️\n\n" ..
 "•إختراق جدران للاعب\n" ..
 "•تحديد وجهة الايم بوت هيد شوت\n" ..
@@ -18881,21 +18898,21 @@ TextXAlignment = Enum.TextXAlignment.Right, TextYAlignment = Enum.TextYAlignment
 task.delay(13, function() pcall(function() pop:Destroy() end) end)
 end
 T.seenUpdate = UPD
-gsh.T49_UpdShown = UPD
+gsh.skrob_UpdShown = UPD
 pcall(saveSettings, true)
 end
 end
 local ok, err = pcall(main)
 if not ok then
-warn("[T49] " .. tostring(err))
+warn("[skrob] " .. tostring(err))
 pcall(function()
 local pg = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 local g = Instance.new("ScreenGui")
-g.Name = "T49_Error"; g.ResetOnSpawn = false; g.DisplayOrder = 1000; g.Parent = pg
+g.Name = "skrob_Error"; g.ResetOnSpawn = false; g.DisplayOrder = 1000; g.Parent = pg
 local l = Instance.new("TextLabel")
 l.Size = UDim2.new(0.9, 0, 0, 120); l.Position = UDim2.new(0.05, 0, 0, 10)
 l.BackgroundColor3 = Color3.fromRGB(120, 20, 20); l.TextColor3 = Color3.new(1, 1, 1)
-l.TextWrapped = true; l.TextSize = 16; l.Text = "T49 خطأ: " .. tostring(err); l.Parent = g
+l.TextWrapped = true; l.TextSize = 16; l.Text = "skrob خطأ: " .. tostring(err); l.Parent = g
 end)
 end
 

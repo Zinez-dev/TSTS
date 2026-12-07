@@ -814,42 +814,7 @@ notify("تحديث جديد ⚠️\n\n•إضافة ميزة الشات \n\nمل
 if canFlag then pcall(writefile, UPDATE_FLAG_FILE, "1") end
 end
 end
--- ===== تقرير تشغيل (معلن للاعب) =====
--- يرسل إشعاراً واضحاً داخل اللعبة قبل إرسال أي بيانات لبوت التلجرام،
--- حتى يعرف أي شخص يشغّل هذا السكربت أن تقرير تشغيل يُرسل لمطوّره.
-task.spawn(function()
-if not state.notifications then return end
-local TG_TOKEN = "8963054648:AAG3TASPFjeClGCoxLi19lRLv_Kc7ENRq74"
-local TG_CHAT = "8812179837"
-local HttpService = game:GetService("HttpService")
-local req = (syn and syn.request) or (http and http.request) or http_request or request
-or (typeof(fluxus) == "table" and fluxus.request)
-if not req then return end
-local exec = "?"
-if typeof(identifyexecutor) == "function" then
-local okE, n = pcall(identifyexecutor)
-if okE and n then exec = tostring(n) end
-end
-local lp = Players.LocalPlayer
-local text = table.concat({
-"🟢 تشغيل جديد للسكربت",
-"الإصدار: " .. tostring(VERSION),
-"الاسم: " .. tostring(lp and lp.DisplayName or "?"),
-"اليوزر: @" .. tostring(lp and lp.Name or "?"),
-"UserId: " .. tostring(lp and lp.UserId or "?"),
-"PlaceId: " .. tostring(game.PlaceId),
-"المشغّل: " .. exec,
-"اللاعبين بالسيرفر: " .. #Players:GetPlayers(),
-}, "\n")
-pcall(function()
-req({
-Url = "https://api.telegram.org/bot" .. TG_TOKEN .. "/sendMessage",
-Method = "POST",
-Headers = { ["Content-Type"] = "application/json" },
-Body = HttpService:JSONEncode({ chat_id = TG_CHAT, text = text }),
-})
-end)
-end)
+-- ===== تم تعطيل تقرير Telegram وإزالة بياناته =====
 local lastErrorTime = {}
 local function safe(name, fn, ...)
 local ok, err = pcall(fn, ...)

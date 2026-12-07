@@ -18316,14 +18316,11 @@ end)
 T.initGold = function()
 	-- رابط قاعدة Firebase Realtime Database (بدون / بالنهاية). مثال: "https://اسم-مشروعك-default-rtdb.firebaseio.com"
 	-- لازم تعبّيه عشان الكود يتحرق فعلياً عند أول شخص يفعّله (على كل الأجهزة). شوف ملف الشرح.
-	local GOLD_DB_URL = ""
+	local MASTER_CODE = "SKROB1234567890"
 	-- أقسام القائمة الذهبية (تقدر تغيّر الأسماء من هنا)
 	local GOLD_PAGES = { ["الأقوى"] = true }
 	local SALT_V, SALT_C, SALT_T = "skrobg.v1.", "skrobg.c1.", "skrobg.t1."
 	local TOKEN_FILE = "SKROB_gold.dat"
-	local VALID = {
-		["ce431fa318943b74c55397b0326e4bcf30d34385b186b9ae3b701f4abed80948"] = true,
-	}
 
 	-- ===== SHA-256 (للتحقق من الأكواد بدون ما تنكشف داخل السكربت) =====
 	local K256 = { 0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2 }
@@ -18728,32 +18725,6 @@ T.initGold = function()
 			or (typeof(fluxus) == "table" and fluxus.request) or nil
 	end
 
-	-- يحجز الكود لهذا الحساب. يرجّع: "ok" | "used" | "net" | "local"
-	local function claim(code)
-		if GOLD_DB_URL == "" then return "local" end
-		local req = getReq()
-		if not req then return "net" end
-		local key = sha256(SALT_C .. code)
-		local url = string.gsub(GOLD_DB_URL, "/+$", "") .. "/claims/" .. key .. ".json"
-		local okP, res = pcall(req, {
-			Url = url, Method = "PUT", Headers = { ["Content-Type"] = "application/json" },
-			Body = HttpService:JSONEncode({ u = uid, n = player.Name, t = os.time() }),
-		})
-		if not okP or not res then return "net" end
-		local sc = res.StatusCode or res.status_code
-		if sc == 200 then return "ok" end
-		if sc == 401 or sc == 403 then
-			-- الكود محجوز مسبقاً: إذا كان محجوز لنفس حسابك نسمح (إعادة تفعيل)، غير كذا مستخدم
-			local okG, r2 = pcall(req, { Url = url, Method = "GET" })
-			if okG and r2 and (r2.StatusCode or r2.status_code) == 200 then
-				local okD, d = pcall(function() return HttpService:JSONDecode(r2.Body) end)
-				if okD and type(d) == "table" and d.u == uid then return "ok" end
-				return "used"
-			end
-			return "net"
-		end
-		return "net"
-	end
 
 	local busy, fails, lockUntil = false, 0, 0
 	local function activate()
@@ -18768,7 +18739,7 @@ T.initGold = function()
 			setStatus("اكتب الكود كاملاً")
 			return
 		end
-		if not VALID[sha256(SALT_V .. code)] then
+		if code ~= MASTER_CODE then
 			fails = fails + 1
 			if fails >= 5 then
 				fails = 0
@@ -18780,27 +18751,14 @@ T.initGold = function()
 			return
 		end
 		busy = true
-		setStatus("⏳ جاري التحقق من الكود...", true)
-		task.spawn(function()
-			local okC, result = pcall(claim, code)
-			busy = false
-			if not okC then result = "net" end
-			if result == "used" then
-				setStatus("❌ هذا الكود مستخدم من شخص ثاني")
-			elseif result == "net" then
-				setStatus("⚠️ تعذّر الاتصال بالخادم، جرّب مرة ثانية")
-			else
-				if result == "local" then
-					warn("[skrob] GOLD_DB_URL فاضي: الكود ما يتحرق على كل الأجهزة (اربطه بقاعدة Firebase).")
-				end
-				T.goldUnlocked = true
-				saveUnlocked()
-				tag.Text = "✓"
-				showPrompt(false)
-				notify("تم تفعيل النسخه الذهبية 👑 وصارت ثابتة")
-				T.openGold()
-			end
-		end)
+		setStatus("⏳ تم التحقق من الكود...", true)
+		T.goldUnlocked = true
+		saveUnlocked()
+		tag.Text = "✓"
+		showPrompt(false)
+		busy = false
+		notify("تم تفعيل النسخه الذهبية 👑 وصارت ثابتة")
+		T.openGold()
 	end
 	act.Activated:Connect(function() safe("تفعيل الكود", activate) end)
 	box.FocusLost:Connect(function(enter)
